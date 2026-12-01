@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from update_manifest import DESKTOP, REPO, android_apk_version
+from update_manifest import REPO, android_apk_version, desktop_files
 
 
 def gh(*args):
@@ -26,10 +26,11 @@ def plan(manifest, read_release):
         release = read_release(tag)
         if release.get('draft') or release.get('prerelease') or release['tag_name'] != tag:
             raise ValueError(f'Not a published stable release: {tag}')
-        names = {'Incy.apk'} if platform == 'android' else {n for group in DESKTOP.values() for n in group.values()}
-        assets = {a['name']: a for a in release['assets'] if a.get('size', 0) > 0}
-        if not names <= assets.keys():
-            raise ValueError(f'Incomplete release {tag}: {sorted(names - assets.keys())}')
+        assets = {asset['name']: asset for asset in release['assets']}
+        names = {'Incy.apk'} if platform == 'android' else {n for group in desktop_files(assets).values() for n in group.values()}
+        available = {name for name, asset in assets.items() if asset.get('size', 0) > 0}
+        if not names <= available:
+            raise ValueError(f'Incomplete release {tag}: {sorted(names - available)}')
         result.append((tag, {name: assets[name] for name in sorted(names)}))
     return result
 

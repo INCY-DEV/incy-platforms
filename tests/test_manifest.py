@@ -38,7 +38,18 @@ class ManifestTest(unittest.TestCase):
         names = {n for group in m.DESKTOP.values() for n in group.values()}
         m.update(data, self.release('desktop-v3.8.8', names))
         self.assertEqual('kept', data['android']['download'])
-        self.assertIn('/desktop-v3.8.8/', data['desktop']['windows']['x64'])
+        windows = data['desktop']['windows']
+        self.assertIn('/desktop-v3.8.8/', windows['x64'])
+        self.assertEqual(windows['x64'], windows['arm64'])
+        self.assertEqual(windows['x64_portable'], windows['arm64_portable'])
+        self.assertNotIn('arm64_arch', data['desktop']['linux'])
+    def test_partial_windows_arm64_pair_does_not_update_manifest(self):
+        names = {n for group in m.DESKTOP.values() for n in group.values()}
+        data = {}
+        release = self.release('desktop-v3.9.1', names | {'incy-windows-arm64-setup.exe'})
+        with self.assertRaisesRegex(ValueError, 'incy-windows-arm64-portable.zip'):
+            m.update(data, release)
+        self.assertEqual({}, data)
     def test_incomplete_and_wrong_platform_releases_are_rejected(self):
         for tag,names in [('android-v3.7.0',['setup.exe']), ('desktop-v3.8.8',['Incy.apk']), ('v3.7.0',['Incy.apk'])]:
             data = {}

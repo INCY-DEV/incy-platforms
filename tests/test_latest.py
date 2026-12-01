@@ -8,7 +8,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from sync_latest import DESKTOP, plan, verify
+from sync_latest import plan, verify
+from update_manifest import DESKTOP
+
+ARM64_ASSETS = {
+    'incy-windows-arm64-setup.exe',
+    'incy-windows-arm64-portable.zip',
+    'incy-linux-arm64.pkg.tar.zst',
+}
 
 
 class LatestTest(unittest.TestCase):
@@ -24,6 +31,16 @@ class LatestTest(unittest.TestCase):
         result = plan(manifest, releases.__getitem__)
         self.assertEqual([tag for tag, _ in result], ['desktop-v3.9.0', 'android-v3.7.9'])
         self.assertEqual(len(result[0][1]), 11)
+        self.assertEqual(set(result[1][1]), {'Incy.apk'})
+
+    def test_mirrors_all_native_arm64_assets_with_android(self):
+        manifest, releases = self.fixture()
+        release = releases['desktop-v3.9.0']
+        for name in ARM64_ASSETS:
+            release['assets'].append({'name': name, 'size': 3})
+
+        result = plan(manifest, releases.__getitem__)
+        self.assertEqual(set(result[0][1]), {a['name'] for a in release['assets']})
         self.assertEqual(set(result[1][1]), {'Incy.apk'})
 
     def test_android_mirrors_apk_from_url_when_announcement_is_pinned(self):
@@ -67,6 +84,45 @@ class LatestTest(unittest.TestCase):
                 manifest = json.loads(root.joinpath('RELEASE.json').read_text())
                 self.assertIn(f'/android-v{version}/', manifest['android']['download'])
                 self.assertEqual(manifest['desktop']['version'], '3.9.0')
+
+    def test_new_desktop_assets_update_download_table_and_preserve_android(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = root / 'RELEASE.json'
+            readme = root / 'README.md'
+            original = json.loads((ROOT / manifest.name).read_text())
+            manifest.write_text(json.dumps(original))
+            readme.write_text((ROOT / readme.name).read_text())
+            names = {n for group in DESKTOP.values() for n in group.values()}
+            release = root / 'event.json'
+            tag = f"desktop-v{original['desktop']['version']}"
+
+            def refresh(assets):
+                release.write_text(json.dumps({
+                    'tag_name': tag, 'assets': [{'name': name, 'size': 3} for name in assets],
+                }))
+                subprocess.run([sys.executable, str(ROOT / 'scripts/update_manifest.py'), str(release)],
+                               cwd=root, check=True)
+                return json.loads(manifest.read_text()), readme.read_text()
+
+            old, legacy_readme = refresh(names)
+            self.assertEqual(original, old)
+            self.assertIn('| Windows (x64 / ARM64) |', legacy_readme)
+            self.assertTrue(all(name not in legacy_readme for name in ARM64_ASSETS))
+
+            new, native_readme = refresh(names | ARM64_ASSETS)
+            self.assertEqual(original['android'], new['android'])
+            self.assertEqual(original['desktop']['windows']['x64'], new['desktop']['windows']['x64'])
+            self.assertTrue(new['desktop']['windows']['arm64'].endswith(f'/{tag}/incy-windows-arm64-setup.exe'))
+            self.assertTrue(new['desktop']['windows']['arm64_portable'].endswith(f'/{tag}/incy-windows-arm64-portable.zip'))
+            self.assertTrue(new['desktop']['linux']['arm64_arch'].endswith(f'/{tag}/incy-linux-arm64.pkg.tar.zst'))
+            self.assertIn('| Windows (x64) |', native_readme)
+            self.assertIn('| Windows (ARM64) |', native_readme)
+            for name in ARM64_ASSETS:
+                self.assertIn(f'/download/latest/{name}', native_readme)
+                self.assertNotIn(f'/download/{tag}/{name}', native_readme)
+            self.assertEqual((new, native_readme), refresh(names | ARM64_ASSETS))
+            self.assertEqual((old, legacy_readme), refresh(names))
 
 
 if __name__ == '__main__':
