@@ -8,9 +8,9 @@
     "version": "3.9.1",
     "windows": {
       "x64": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-setup.exe",
-      "arm64": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-setup.exe",
+      "arm64": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-arm64-setup.exe",
       "x64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-portable.zip",
-      "arm64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-portable.zip"
+      "arm64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-windows-arm64-portable.zip"
     },
     "macos": {
       "arm64": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-macos-arm64.dmg",
@@ -23,7 +23,8 @@
       "arm64_rpm": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-arm64.rpm",
       "x64_arch": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-x64.pkg.tar.zst",
       "x64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-x64-portable.zip",
-      "arm64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-arm64-portable.zip"
+      "arm64_portable": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-arm64-portable.zip",
+      "arm64_arch": "https://github.com/INCY-DEV/incy-platforms/releases/download/desktop-v3.9.1/incy-linux-arm64.pkg.tar.zst"
     },
     "name": "INCY Desktop 3.9.1"
   },
