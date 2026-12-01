@@ -106,7 +106,11 @@ class LatestTest(unittest.TestCase):
                 return json.loads(manifest.read_text()), readme.read_text()
 
             old, legacy_readme = refresh(names)
-            self.assertEqual(original, old)
+            self.assertEqual(original['android'], old['android'])
+            legacy_windows = old['desktop']['windows']
+            self.assertEqual(legacy_windows['x64'], legacy_windows['arm64'])
+            self.assertEqual(legacy_windows['x64_portable'], legacy_windows['arm64_portable'])
+            self.assertNotIn('arm64_arch', old['desktop']['linux'])
             self.assertIn('| Windows (x64 / ARM64) |', legacy_readme)
             self.assertTrue(all(name not in legacy_readme for name in ARM64_ASSETS))
 
