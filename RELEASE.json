@@ -1,8 +1,8 @@
 {
   "android": {
-    "version": "4.0.3",
-    "download": "https://github.com/INCY-DEV/incy-platforms/releases/download/android-v4.0.7/Incy.apk",
-    "name": "INCY Android 4.0.7"
+    "version": "4.0.8",
+    "download": "https://github.com/INCY-DEV/incy-platforms/releases/download/android-v4.0.8/Incy.apk",
+    "name": "INCY Android 4.0.8"
   },
   "desktop": {
     "version": "3.9.12",
